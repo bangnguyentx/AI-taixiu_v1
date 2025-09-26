@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Tool AI Tài Xỉu</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4fbff; --card:#fff; --accent:#0a84ff; --accent2:#00c2a8; --muted:#4b6b78; --ok:#16a34a; --danger:#ef4444;
+}
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,var(--bg),#eef9ff);color:#043140;margin:0;padding:18px}
+.wrap{max-width:1150px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:20px;color:var(--accent)}
+.lead{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tab{padding:10px 12px;border-radius:10px;background:#f6fdff;color:#073b4c;cursor:pointer;font-weight:600}
+.tab.active{background:linear-gradient(90deg,var(--accent2),var(--accent));color:#021}
+.grid{display:grid;grid-template-columns:1fr 420px;gap:16px;margin-top:14px}
+.card{background:var(--card);border-radius:12px;padding:16px;border:1px solid rgba(3,45,68,0.06)}
+.label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+.input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(3,45,68,0.08);background:#fbfeff}
+.row{display:flex;gap:8px;align-items:center}
+.btn{padding:10px 12px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent2),var(--accent));color:#021;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid rgba(3,45,68,0.06);color:#05373f}
+.small{font-size:13px;color:var(--muted)}
+.history{max-height:360px;overflow:auto;margin-top:10px;border-radius:8px;padding:8px;background:#fbfeff;border:1px solid rgba(3,45,68,0.03)}
+.table{width:100%;border-collapse:collapse;margin-top:8px}
+.table th,.table td{padding:8px;border-bottom:1px solid #eef8fb;text-align:left;font-size:13px}
+.statusBox{padding:10px;border-radius:8px;background:linear-gradient(90deg,#f0fcfb,#f7fbff);border:1px solid rgba(3,45,68,0.03);margin-top:10px}
+.log{max-height:160px;overflow:auto;background:#fbfeff;padding:8px;border-radius:8px;border:1px solid rgba(3,45,68,0.03)}
+.footer{margin-top:12px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>AI Tài Xỉu</h1>
+      <div class="lead">MD5 Hit.Club V2
+      <div class="lead">Tool Sun.Win Demo
+    </div>
+    <div class="small">AI TX v1</div>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-panel="panel-md5">MD5</div>
+    <div class="tab" data-panel="panel-phien">Phiên + Xúc xắc</div>
+    <div class="tab" data-panel="panel-true">Kết quả thật</div>
+    <div class="tab" data-panel="panel-dice">Ghi 3 điểm xúc xắc (AI học)</div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT MAIN -->
+    <div class="card" id="mainCard">
+      <!-- Panel MD5 -->
+      <div id="panel-md5" class="panel">
+        <label class="label">Nhập MD5</label>
+        <div class="row" style="gap:10px">
+          <input id="md5Input" class="input" type="text" placeholder="Nhập MD5 hoặc chuỗi...">
+          <button id="md5Btn" class="btn">Dự đoán (md5+0)</button>
+        </div>
+        <div class="statusBox" id="md5Status" style="margin-top:12px">
+          <div class="small">Kết quả:</div>
+          <div id="md5Result" style="font-weight:900;font-size:22px;margin-top:6px">—</div>
+          <div id="md5Detail" class="small" style="margin-top:6px">Chưa có</div>
+        </div>
+      </div>
+
+      <!-- Panel Phiên + Xúc xắc -->
+      <div id="panel-phien" class="panel" style="display:none">
+        <label class="label">Nhập mã phiên cũ + 3 xúc xắc + mã phiên mới</label>
+        <div class="row" style="margin-bottom:8px">
+          <input id="oldRound" class="input" type="text" placeholder="Mã phiên cũ">
+        </div>
+        <div class="row" style="gap:8px;margin-bottom:8px">
+          <input id="p_d1" class="input" type="number" min="1" max="6" placeholder="d1" style="width:88px">
+          <input id="p_d2" class="input" type="number" min="1" max="6" placeholder="d2" style="width:88px">
+          <input id="p_d3" class="input" type="number" min="1" max="6" placeholder="d3" style="width:88px">
+          <input id="newRound" class="input" type="text" placeholder="Mã phiên mới" style="width:160px">
+          <button id="phienBtn" class="btn">Dự đoán</button>
+        </div>
+        <div class="statusBox">
+          <div id="phienResult" style="font-weight:900;font-size:20px">—</div>
+          <div id="phienDetail" class="small" style="margin-top:6px">Chưa có</div>
+        </div>
+      </div>
+
+      <!-- Panel Kết quả thật -->
+      <div id="panel-true" class="panel" style="display:none">
+        <label class="label">Nhập kết quả thật (so sánh với lần dự đoán gần nhất)</label>
+        <div class="row" style="gap:8px">
+          <select id="trueSelect" class="input" style="width:180px">
+            <option value="">— Chọn Tài / Xỉu —</option>
+            <option value="Tài">Tài</option>
+            <option value="Xỉu">Xỉu</option>
+          </select>
+          <button id="trueBtn" class="btn">Ghi kết quả thật</button>
+          <button id="applyToLast" class="btn ghost">Áp vào lần dự đoán cuối</button>
+        </div>
+        <div class="statusBox" style="margin-top:12px">
+          <div id="trueStatus" class="small">Chưa có thao tác</div>
+        </div>
+      </div>
+
+      <!-- Panel Ghi 3 điểm xúc xắc (AI học) -->
+      <div id="panel-dice" class="panel" style="display:none">
+        <label class="label">Ghi 3 điểm xúc xắc + chọn kết quả Tài / Xỉu</label>
+        <div class="row" style="gap:8px;margin-bottom:8px">
+          <input id="d1" class="input" type="number" min="1" max="6" placeholder="d1" style="width:90px">
+          <input id="d2" class="input" type="number" min="1" max="6" placeholder="d2" style="width:90px">
+          <input id="d3" class="input" type="number" min="1" max="6" placeholder="d3" style="width:90px">
+          <select id="resSelect" class="input" style="width:150px">
+            <option value="">— Kết quả —</option>
+            <option value="Tài">Tài</option>
+            <option value="Xỉu">Xỉu</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button id="saveSample" class="btn">Lưu mẫu</button>
+          <button id="autoCreate" class="btn ghost">Tạo phương pháp bây giờ</button>
+          <button id="exportBtn" class="btn ghost">Xuất JSON</button>
+          <button id="importBtn" class="btn ghost">Nhập JSON</button>
+        </div>
+
+        <div class="statusBox" style="margin-top:12px">
+          <div class="small">Phương pháp hiện tại:</div>
+          <div id="methodDesc" style="font-weight:900;font-size:18px;margin-top:6px">—</div>
+          <div id="methodStats" class="small" style="margin-top:6px">Chưa có</div>
+        </div>
+
+        <div style="margin-top:12px" class="small">Lịch sử mẫu (mới nhất trước)</div>
+        <div class="history" id="sampleHistory"></div>
+
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button id="clearAll" class="btn ghost">Xóa toàn bộ dữ liệu</button>
+          <button id="resetMethod" class="btn ghost">Reset phương pháp</button>
+          <button id="demo20" class="btn ghost">Tự tạo 20 mẫu demo</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="small">Log</div>
+          <div id="log" class="log"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: summary / stats -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="small">Số mẫu</div>
+          <div id="countSamples" style="font-weight:900;font-size:24px">0</div>
+        </div>
+        <div style="text-align:right">
+          <div class="small">Phương pháp</div>
+          <div id="currentMethodShort" style="font-weight:900;font-size:18px">—</div>
+          <div class="small" id="accuracyAll">All acc: -</div>
+          <div class="small" id="accuracyLast50">Last 50 acc: -</div>
+        </div>
+      </div>
+
+      <hr style="margin:12px 0">
+
+      <div class="small">Thông tin nhanh</div>
+      <div style="margin-top:8px">
+        <div id="quick" class="small">Chưa có dữ liệu</div>
+      </div>
+
+      <hr style="margin:12px 0">
+
+      <div class="small">Tùy chọn / tải</div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+        <button id="downloadDump" class="btn ghost">Tải dữ liệu (JSON)</button>
+        <button id="uploadDump" class="btn ghost">Nhập JSON</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="small">Ghi chú</div>
+        <div class="small" style="color:var(--muted)">AI tạo phương pháp bằng cách duyệt tập candidate rules (sum threshold, parity, countAtLeast, faceCount). Sau 20 mẫu tạo method; sau 50 mẫu nếu method yếu (acc < 55%) thì thay mới.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">© Bản quyền bởi Bằng Nguyễn</div>
+</div>
+
+<script>
+/* Utilities & storage keys */
+const LS_SAMPLES = 'tx_samples_v2';
+const LS_METHOD = 'tx_method_v2';
+const LS_HISTORY = 'tx_history_v2'; // general history of predictions
+const MIN_FOR_METHOD = 20;
+const CHECK_AT = 50;
+const REPLACE_THRESHOLD = 0.55;
+
+function now(){ return new Date().toISOString(); }
+function saveSamples(arr){ localStorage.setItem(LS_SAMPLES, JSON.stringify(arr)); }
+function loadSamples(){ return JSON.parse(localStorage.getItem(LS_SAMPLES) || '[]'); }
+function saveMethod(m){ localStorage.setItem(LS_METHOD, JSON.stringify(m)); }
+function loadMethod(){ return JSON.parse(localStorage.getItem(LS_METHOD) || 'null'); }
+function saveLogEntry(s){
+  const arr = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+  arr.unshift({time: now(), text: s});
+  if(arr.length>2000) arr.length = 2000;
+  localStorage.setItem(LS_HISTORY, JSON.stringify(arr));
+}
+
+/* Simple md5 implementation via CryptoJS lib if present */
+function isMD5(s){ return /^[0-9a-f]{32}$/i.test(s); }
+
+/* md5+0: sum digits in hex string -> parity */
+function md5plus0(input){
+  let md5 = input;
+  if(!isMD5(input)) {
+    if(window.CryptoJS) md5 = CryptoJS.MD5(input).toString();
+    else {
+      try { md5 = input.toString(); } catch(e){ md5 = input; }
+    }
+  }
+  md5 = md5.toLowerCase().slice(0,32);
+  let sum = 0;
+  for(const ch of md5){
+    if(/[0-9]/.test(ch)) sum += parseInt(ch,10);
+  }
+  const isXiu = (sum % 2 === 1);
+  return {label: isXiu ? 'Xỉu' : 'Tài', sum};
+}
+
+/* P14/P44 computation (from earlier) */
+function computeP14P44(oldRound,d1,d2,d3,newRound){
+  const diceSum = Number(d1)+Number(d2)+Number(d3);
+  const v14 = (diceSum + 14) % 6;
+  const label14 = (v14 >= 3) ? 'Tài' : 'Xỉu';
+  const v44 = (diceSum + 44) % 6;
+  const label44 = (v44 >= 3) ? 'Tài' : 'Xỉu';
+  const conf = Math.round(((v14/5)+(v44/5))/2*100);
+  return {label:`P14:${label14} / P44:${label44}`, pct:conf, detail:`sum=${diceSum} v14=${v14} v44=${v44}`};
+}
+
+/* Candidate rule generation & evaluate (same as prior code) */
+function generateCandidates(){
+  const c = [];
+  for(let T=4; T<=17; T++){
+    c.push({family:'sumThreshold', params:{T, gteIsTai:true}, desc:`Sum >= ${T} → Tài`});
+    c.push({family:'sumThreshold', params:{T, gteIsTai:false}, desc:`Sum >= ${T} → Xỉu`});
+  }
+  c.push({family:'parity', params:{oddIsTai:true}, desc:'Sum odd → Tài'});
+  c.push({family:'parity', params:{oddIsTai:false}, desc:'Sum odd → Xỉu'});
+  for(let V=3; V<=6; V++){
+    for(let K=1; K<=3; K++){
+      c.push({family:'countAtLeast', params:{V,K,gteIsTai:true}, desc:`Count(d≥${V}) ≥ ${K} → Tài`});
+      c.push({family:'countAtLeast', params:{V,K,gteIsTai:false}, desc:`Count(d≥${V}) ≥ ${K} → Xỉu`});
+    }
+  }
+  for(let F=1; F<=6; F++){
+    for(let K=2; K<=3; K++){
+      c.push({family:'faceCount', params:{F,K,gteIsTai:true}, desc:`Face ${F} count ≥ ${K} → Tài`});
+      c.push({family:'faceCount', params:{F,K,gteIsTai:false}, desc:`Face ${F} count ≥ ${K} → Xỉu`});
+    }
+  }
+  return c;
+}
+function applyRule(rule, triple){
+  const sum = triple[0]+triple[1]+triple[2];
+  switch(rule.family){
+    case 'sumThreshold': {
+      const T = rule.params.T;
+      const gteIsTai = rule.params.gteIsTai;
+      return (sum >= T) ? (gteIsTai ? 'Tài' : 'Xỉu') : (gteIsTai ? 'Xỉu' : 'Tài');
+    }
+    case 'parity': {
+      return (sum%2===1) ? (rule.params.oddIsTai? 'Tài':'Xỉu') : (rule.params.oddIsTai? 'Xỉu':'Tài');
+    }
+    case 'countAtLeast': {
+      const V = rule.params.V; const K = rule.params.K; const gteIsTai = rule.params.gteIsTai;
+      const cnt = triple.filter(d=> d>=V).length;
+      return (cnt>=K) ? (gteIsTai ? 'Tài':'Xỉu') : (gteIsTai ? 'Xỉu':'Tài');
+    }
+    case 'faceCount': {
+      const F = rule.params.F; const K = rule.params.K; const gteIsTai = rule.params.gteIsTai;
+      const cnt = triple.filter(d=> d===F).length;
+      return (cnt>=K) ? (gteIsTai ? 'Tài':'Xỉu') : (gteIsTai ? 'Xỉu':'Tài');
+    }
+    default: return Math.random()>0.5?'Tài':'Xỉu';
+  }
+}
+function evaluateRule(rule, samples){
+  if(!samples || !samples.length) return {accuracy:0,correct:0,total:0};
+  let correct=0;
+  for(const s of samples){
+    const pred = applyRule(rule, s.dice);
+    if(pred === s.result) correct++;
+  }
+  return {accuracy: correct/samples.length, correct, total: samples.length};
+}
+function findBestRule(samples){
+  const cand = generateCandidates();
+  let best=null, bestScore=-1;
+  for(const r of cand){
+    const res = evaluateRule(r, samples);
+    if(res.accuracy > bestScore){
+      bestScore = res.accuracy; best = {rule:r, metrics:res};
+    }
+  }
+  return best;
+}
+
+/* Core actions for dice-learning */
+function addSample(dice, result){
+  const samples = loadSamples();
+  samples.unshift({dice, result, time: now()});
+  if(samples.length > 2000) samples.length = 2000;
+  saveSamples(samples);
+  saveLog(`Added sample: [${dice.join(',')}] => ${result}`);
+  refreshAll();
+
+  // auto-create method after reaching MIN_FOR_METHOD
+  if(samples.length >= MIN_FOR_METHOD && !loadMethod()){
+    autoCreateMethod(samples);
+  }
+  // check replace at CHECK_AT
+  const method = loadMethod();
+  if(method && samples.length >= CHECK_AT){
+    const last50 = samples.slice(0, CHECK_AT);
+    const evalLast = evaluateRule(method.rule, last50);
+    if(evalLast.accuracy < REPLACE_THRESHOLD){
+      saveLog(`Method "${method.desc}" accuracy last ${CHECK_AT}: ${(evalLast.accuracy*100).toFixed(1)}% < ${(REPLACE_THRESHOLD*100).toFixed(1)}% → replace`);
+      autoCreateMethod(samples);
+    }
+  }
+}
+
+function autoCreateMethod(samples){
+  // create best rule on current samples
+  const best = findBestRule(samples);
+  if(!best) return;
+  const methodObj = {
+    rule: best.rule,
+    desc: best.rule.desc || best.rule.family,
+    createdAt: now(),
+    metricsAll: best.metrics
+  };
+  saveMethod(methodObj);
+  saveLog(`AI created method: ${methodObj.desc} (acc ${(best.metrics.accuracy*100).toFixed(1)}%)`);
+  refreshAll();
+}
+
+/* UI wiring & helpers */
+const tabs = document.querySelectorAll('.tab');
+tabs.forEach(t=> t.addEventListener('click', ()=> {
+  document.querySelectorAll('.panel').forEach(p=> p.style.display = 'none');
+  document.querySelectorAll('.tab').forEach(x=> x.classList.remove('active'));
+  t.classList.add('active');
+  const panel = document.getElementById(t.dataset.panel);
+  if(panel) panel.style.display = 'block';
+}));
+
+// MD5 button
+document.getElementById('md5Btn').addEventListener('click', ()=>{
+  const val = document.getElementById('md5Input').value.trim();
+  if(!val){ alert('Nhập MD5 hoặc chuỗi'); return; }
+  const r = md5plus0(val);
+  document.getElementById('md5Result').textContent = r.label;
+  document.getElementById('md5Detail').textContent = `Sum digits=${r.sum} → ${r.label} (md5+0)`;
+  saveLog(`MD5 predict: ${r.label} (sum=${r.sum})`);
+});
+
+// Phiên + xúc xắc
+document.getElementById('phienBtn').addEventListener('click', ()=>{
+  const oldR = document.getElementById('oldRound').value.trim();
+  const d1 = Number(document.getElementById('p_d1').value);
+  const d2 = Number(document.getElementById('p_d2').value);
+  const d3 = Number(document.getElementById('p_d3').value);
+  const newR = document.getElementById('newRound').value.trim();
+  if(!oldR || !newR || [d1,d2,d3].some(x=> isNaN(x) || x<1 || x>6)) { alert('Điền đủ trường'); return; }
+  const res = computeP14P44(oldR,d1,d2,d3,newR);
+  document.getElementById('phienResult').textContent = res.label;
+  document.getElementById('phienDetail').textContent = res.detail;
+  saveLog(`Phien predict: ${res.label} (${res.detail})`);
+});
+
+// Kết quả thật - apply to last prediction
+document.getElementById('trueBtn').addEventListener('click', ()=>{
+  const real = document.getElementById('trueSelect').value;
+  if(!real){ alert('Chọn Tài hoặc Xỉu'); return; }
+  // Get last prediction from history (LS_HISTORY) or from method
+  const history = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+  const lastPred = history.length>0 ? history[0] : null;
+  if(!lastPred){ alert('Không có dự đoán gần nhất để so sánh (lưu dự đoán vào lịch sử trước).'); return; }
+  // record comparison into samples if lastPred came from dice recording, else just log comparison
+  // For simplicity: if lastPred has sampleRef flag, we associate; else we log.
+  if(lastPred.sampleRef){
+    // find that sample in samples and set its result (if not set) - but usually sample was saved with result already
+    saveLog(`Compare last pred (${lastPred.source}) with real=${real} — stored`);
+    // do nothing more
+  } else {
+    saveLog(`Compare last pred (${lastPred.source}) with real=${real} — stored`);
+  }
+  // update a simple metric in LS: totalChecks, correctChecks
+  const meta = JSON.parse(localStorage.getItem('tx_checks_v2') || '{"total":0,"correct":0}');
+  meta.total++;
+  if(lastPred && lastPred.pred === real) meta.correct++;
+  localStorage.setItem('tx_checks_v2', JSON.stringify(meta));
+  document.getElementById('trueStatus').textContent = `Đã ghi kết quả thật. Tổng kiểm tra: ${meta.total}, Đúng: ${meta.correct} (${(meta.correct/meta.total*100).toFixed(1)}%)`;
+  refreshAll();
+});
+
+// "Áp vào lần dự đoán cuối" — copy last predicted label into trueSelect for convenience
+document.getElementById('applyToLast').addEventListener('click', ()=>{
+  const hist = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+  if(!hist.length){ alert('Không có lịch sử dự đoán'); return; }
+  document.getElementById('trueSelect').value = hist[0].pred || '';
+  alert('Đã copy dự đoán gần nhất vào ô Kết quả thật.');
+});
+
+// Dice-learning: save sample
+document.getElementById('saveSample').addEventListener('click', ()=>{
+  const d1 = Number(document.getElementById('d1').value);
+  const d2 = Number(document.getElementById('d2').value);
+  const d3 = Number(document.getElementById('d3').value);
+  const res = document.getElementById('resSelect').value;
+  if([d1,d2,d3].some(x=> isNaN(x) || x<1 || x>6) || !res){ alert('Nhập 3 xúc xắc hợp lệ và chọn kết quả'); return; }
+  addSample([d1,d2,d3], res);
+  // If method exists, we can compute pred & save a history entry for comparison purpose
+  const method = loadMethod();
+  const pred = method ? applyRule(method.rule, [d1,d2,d3]) : null;
+  const hist = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+  hist.unshift({time: now(), source: 'dice_input', pred, sampleRef: true});
+  localStorage.setItem(LS_HISTORY, JSON.stringify(hist));
+});
+
+// Auto create method now
+document.getElementById('autoCreate').addEventListener('click', ()=>{
+  const samples = loadSamples();
+  if(samples.length < 4){ alert('Cần ít nhất 4 mẫu để thử tạo method'); return; }
+  autoCreateMethod(samples);
+});
+
+// Export / Import sample JSON
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const data = {samples: loadSamples(), method: loadMethod(), history: JSON.parse(localStorage.getItem(LS_HISTORY) || '[]')};
+  const s = JSON.stringify(data, null, 2);
+  const blob = new Blob([s], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `tx_export_${(new Date()).toISOString().slice(0,19)}.json`; document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  saveLog('Exported data JSON');
+});
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  const txt = prompt('Dán JSON xuất (từ chức năng Xuất) hoặc dán nội dung JSON ở đây:');
+  if(!txt) return;
+  try{
+    const parsed = JSON.parse(txt);
+    if(Array.isArray(parsed.samples)){
+      const cur = loadSamples();
+      const merged = parsed.samples.concat(cur);
+      saveSamples(merged);
+    }
+    if(parsed.method) saveMethod(parsed.method);
+    if(parsed.history) localStorage.setItem(LS_HISTORY, JSON.stringify(parsed.history.concat(JSON.parse(localStorage.getItem(LS_HISTORY)||'[]'))));
+    saveLog('Imported JSON data');
+    refreshAll();
+    alert('Import thành công (nếu dữ liệu hợp lệ)');
+  }catch(e){ alert('JSON parse error: '+e.message); }
+});
+
+// Clear / Reset
+document.getElementById('clearAll').addEventListener('click', ()=>{
+  if(!confirm('Xóa toàn bộ dữ liệu mẫu và phương pháp?')) return;
+  localStorage.removeItem(LS_SAMPLES);
+  localStorage.removeItem(LS_METHOD);
+  localStorage.removeItem(LS_HISTORY);
+  localStorage.removeItem('tx_checks_v2');
+  saveLog('User cleared all data');
+  refreshAll();
+});
+document.getElementById('resetMethod').addEventListener('click', ()=>{
+  if(!confirm('Reset phương pháp hiện tại?')) return;
+  localStorage.removeItem(LS_METHOD);
+  saveLog('User reset method');
+  refreshAll();
+});
+
+// Demo 20
+document.getElementById('demo20').addEventListener('click', ()=>{
+  if(!confirm('Tạo 20 mẫu demo?')) return;
+  const demo = [
+    [4,4,5],[5,5,6],[2,2,3],[6,5,6],[3,3,3],
+    [4,2,4],[6,6,4],[5,3,4],[6,4,5],[4,4,4],
+    [3,2,5],[1,2,3],[6,6,6],[2,2,2],[5,5,5],
+    [4,3,4],[5,4,6],[3,5,3],[4,6,5],[2,3,4]
+  ];
+  const samples = loadSamples();
+  for(const t of demo){
+    const s = t.reduce((a,b)=>a+b,0) >= 11 ? 'Tài' : 'Xỉu';
+    samples.unshift({dice:t, result:s, time: now()});
+  }
+  saveSamples(samples);
+  saveLog('Added 20 demo samples');
+  autoCreateMethod(samples);
+  refreshAll();
+});
+
+// Download/Upload dump (right panel)
+document.getElementById('downloadDump').addEventListener('click', ()=>{
+  const dump = {samples: loadSamples(), method: loadMethod(), history: JSON.parse(localStorage.getItem(LS_HISTORY)||'[]')};
+  const s = JSON.stringify(dump, null, 2);
+  const blob = new Blob([s], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'tx_dump.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  saveLog('Downloaded dump JSON');
+});
+document.getElementById('uploadDump').addEventListener('click', ()=>{
+  const txt = prompt('Dán JSON dump để nhập:');
+  if(!txt) return;
+  try{
+    const p = JSON.parse(txt);
+    if(p.samples) saveSamples(p.samples);
+    if(p.method) saveMethod(p.method);
+    if(p.history) localStorage.setItem(LS_HISTORY, JSON.stringify(p.history));
+    saveLog('Uploaded dump JSON');
+    refreshAll();
+  }catch(e){ alert('Parse error: '+e.message); }
+});
+
+/* Log & refresh UI */
+function saveLog(s){ const prev = document.getElementById('log'); saveLogEntry(s); renderLog(); }
+function renderLog(){
+  const arr = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+  const el = document.getElementById('log'); el.innerHTML = '';
+  arr.slice(0,200).forEach(it=> el.innerHTML += `<div style="font-size:13px">${new Date(it.time).toLocaleString()}: ${it.text}</div>`);
+}
+
+function refreshAll(){
+  // samples list
+  const samples = loadSamples();
+  document.getElementById('countSamples').textContent = samples.length;
+  const sh = document.getElementById('sampleHistory');
+  sh.innerHTML = '';
+  if(!samples.length) sh.innerHTML = '<div class="small">Chưa có mẫu</div>';
+  else{
+    let t = '<table class="table"><tr><th>#</th><th>Dice</th><th>Sum</th><th>Result</th><th>Time</th></tr>';
+    for(let i=0;i<Math.min(samples.length,200);i++){
+      const s = samples[i];
+      t += `<tr><td>${samples.length - i}</td><td>${s.dice.join(',')}</td><td>${s.dice.reduce((a,b)=>a+b,0)}</td><td>${s.result}</td><td style="font-size:12px">${new Date(s.time).toLocaleString()}</td></tr>`;
+    }
+    t += '</table>';
+    sh.innerHTML = t;
+  }
+  // method display & metrics
+  const method = loadMethod();
+  const methodDescEl = document.getElementById('methodDesc');
+  const methodStatsEl = document.getElementById('methodStats');
+  const methodShort = document.getElementById('currentMethodShort');
+  if(!method){ methodDescEl.textContent = 'Chưa có phương pháp (cần 20 mẫu)'; methodStatsEl.textContent = ''; methodShort.textContent = '—'; }
+  else{
+    methodDescEl.textContent = method.desc || method.rule.desc || method.rule.family;
+    methodShort.textContent = method.desc || method.rule.family;
+    const allEval = evaluateRule(method.rule, samples);
+    methodStatsEl.textContent = `All acc: ${(allEval.accuracy*100).toFixed(1)}% (${allEval.correct}/${allEval.total})`;
+    const last50 = samples.slice(0,50);
+    if(last50.length){
+      const ev50 = evaluateRule(method.rule, last50);
+      document.getElementById('accuracyLast50').textContent = `Last 50 acc: ${(ev50.accuracy*100).toFixed(1)}% (${ev50.correct}/${ev50.total})`;
+    } else {
+      document.getElementById('accuracyLast50').textContent = `Last 50 acc: -`;
+    }
+    document.getElementById('accuracyAll').textContent = `All acc: ${(allEval.accuracy*100).toFixed(1)}%`;
+  }
+  document.getElementById('quick').textContent = samples.length ? `Newest sample sum=${samples[0].dice.reduce((a,b)=>a+b,0)} → ${samples[0].result}` : 'No samples';
+  renderLog();
+}
+
+// On load
+refreshAll();
+renderLog();
+
+/* initialize: load method if present */
+(function init(){
+  const method = loadMethod();
+  if(method) saveLog(`Loaded method: ${method.desc}`);
+  else saveLog('No method loaded yet');
+})();
+
+</script>
+
+<!-- CryptoJS for MD5 (CDN) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</body>
+</html>
